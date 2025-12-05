@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ subject }} - Оцінки</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+    <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">🌓</button>
+    <div class="container">
+        <div class="grades-box">
+            <div class="header">
+                <h1>📊 {{ subject }}</h1>
+                <div class="user-info">
+                    <span>Студент: <strong>{{ student_name }}</strong></span>
+                    <a href="/logout" class="btn-logout">Вийти</a>
+                </div>
+            </div>
+
+            <div class="navigation">
+                <a href="/dashboard" class="btn-back">← Назад до предметів</a>
+
+                {% if sort_order == 'desc' %}
+                <a href="?sort=asc" class="btn-sort">↓ Спочатку старі</a>
+                {% else %}
+                <a href="?sort=desc" class="btn-sort">↑ Спочатку нові</a>
+                {% endif %}
+            </div>
+
+            {% if error %}
+            <div class="error-message">
+                {{ error }}
+            </div>
+            {% else %}
+            <div class="grades-table-wrapper">
+                <table class="grades-table">
+                    <thead>
+                        <tr>
+                            <th>№</th>
+                            <th>Тип заняття</th>
+                            <th>Дата</th>
+                            <th>Оцінка</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for grade in grades %}
+                        {% set row_class = '' %}
+                        {% if grade.lesson_type and grade.lesson_type.strip() in ['П', 'АТ'] %}
+                        {% if grade.grade and grade.grade != 'пусто' and grade.grade != 'НБ' %}
+                        {% set row_class = 'row-green' %}
+                        {% else %}
+                        {% set row_class = 'row-red' %}
+                        {% endif %}
+                        {% endif %}
+                        <tr class="{{ row_class }}">
+                            <td>{{ loop.index }}</td>
+                            <td>{{ grade.lesson_type if grade.lesson_type else '-' }}</td>
+                            <td>{{ grade.lesson_date if grade.lesson_date else '-' }}</td>
+                            <td
+                                class="grade-cell {% if grade.grade == 'НБ' %}grade-absent{% elif grade.grade == 'пусто' %}grade-empty{% endif %}">
+                                {{ grade.grade }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    <script src="/static/js/theme.js"></script>
+</body>
+
+</html>
